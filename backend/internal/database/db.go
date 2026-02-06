@@ -13,14 +13,17 @@ import (
 )
 
 func Connect(cfg *config.Config) (*gorm.DB, error) {
-	dsn := fmt.Sprintf(
-		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable TimeZone=UTC",
-		cfg.DBHost,
-		cfg.DBPort,
-		cfg.DBUser,
-		cfg.DBPassword,
-		cfg.DBName,
-	)
+	dsn := cfg.GetDatabaseDSN()
+
+	// Log connection info (without sensitive data)
+	if cfg.DatabaseURL != "" {
+		slog.Info("Connecting to database using DATABASE_URL")
+	} else {
+		slog.Info("Connecting to database using individual parameters",
+			"host", cfg.DBHost,
+			"port", cfg.DBPort,
+			"database", cfg.DBName)
+	}
 
 	// Configure GORM logger
 	gormLogger := logger.Default.LogMode(logger.Info)
